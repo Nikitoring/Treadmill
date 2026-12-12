@@ -3,23 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26 <27",
+    "npm": ">=11"
+  },
   "scripts": {
     "dev": "quasar dev",
     "build": "quasar build",
-    "build:android": "quasar build -m capacitor -T android",
+    "build:android": "npm --prefix src-capacitor ci && quasar build -m capacitor -T android",
+    "build:ios": "npm --prefix src-capacitor ci && quasar build -m capacitor -T ios",
     "lint": "eslint \"src/**/*.{ts,vue}\" \"*.{ts,js}\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "typecheck": "quasar prepare && vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "cap:sync": "quasar build -m capacitor && cap sync"
+    "cap:sync:android": "npm --prefix src-capacitor ci && quasar build -m capacitor -T android --skip-pkg && cd src-capacitor && npx cap sync android",
+    "cap:sync:ios": "npm --prefix src-capacitor ci && quasar build -m capacitor -T ios --skip-pkg && cd src-capacitor && npx cap sync ios"
   },
   "dependencies": {
-    "@capacitor-community/bluetooth-le": "8.4.0",
-    "@capacitor/android": "9.2.0",
-    "@capacitor/core": "9.2.0",
-    "@capacitor/ios": "9.2.0",
     "@quasar/extras": "2.1.0",
     "pinia": "4.1.0",
     "quasar": "2.36.0",
@@ -27,7 +29,9 @@
     "vue-router": "5.7.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "9.2.0",
+    "@eslint/js": "10.0.1",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@capacitor/cli": "8.7.1",
     "@quasar/app-vite": "3.10.4",
     "@types/node": "24.10.1",
     "@typescript-eslint/eslint-plugin": "8.75.0",

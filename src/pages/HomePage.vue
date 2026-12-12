@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { MockBleTransport } from '../shared/ble/mock-ble-transport'
+import { inject, onMounted, ref } from 'vue'
+import { BLE_TRANSPORT_KEY } from '../shared/ble/ble-transport-key'
 
-const transport = new MockBleTransport()
+const transport = inject(BLE_TRANSPORT_KEY)
 const bluetoothStatus = ref<'checking' | 'available' | 'unavailable'>('checking')
 
 onMounted(async () => {
+  if (!transport) {
+    throw new Error('BLE transport was not provided')
+  }
+
   bluetoothStatus.value = await transport.getStatus()
 })
 </script>
@@ -28,32 +32,126 @@ onMounted(async () => {
         <div>
           <strong>Bluetooth</strong>
           <p v-if="bluetoothStatus === 'checking'">Проверка…</p>
-          <p v-else-if="bluetoothStatus === 'available'">Mock подключён · физическое устройство не используется</p>
+          <p v-else-if="bluetoothStatus === 'available'">
+            Mock подключён · физическое устройство не используется
+          </p>
           <p v-else>Недоступен</p>
         </div>
         <span class="status-indicator" :class="bluetoothStatus" />
       </div>
 
-      <p class="safety-note">Команды управления отключены. Приложение не взаимодействует с двигателем.</p>
+      <p class="safety-note">
+        Команды управления отключены. Приложение не взаимодействует с двигателем.
+      </p>
     </section>
   </main>
 </template>
 
 <style scoped>
-.home-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f3f5f8; color: #17212f; }
-.status-card { width: min(100%, 480px); padding: clamp(28px, 8vw, 48px); border: 1px solid #e4e8ee; border-radius: 24px; background: #fff; box-shadow: 0 20px 60px #25354a12; }
-.brand-mark { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 16px; background: #153b65; color: white; font-size: 26px; font-weight: 700; }
-.eyebrow { margin: 30px 0 8px; color: #57718e; font-size: 11px; font-weight: 700; letter-spacing: .14em; }
-h1 { margin: 0; font-size: clamp(34px, 8vw, 44px); letter-spacing: -.04em; }
-.description { margin: 10px 0 28px; color: #647184; line-height: 1.5; }
-.mode-pill { display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px; border-radius: 999px; background: #edf5ff; color: #25578d; font-size: 13px; font-weight: 600; }
-.mode-dot, .status-indicator { width: 8px; height: 8px; border-radius: 50%; background: #4a9b70; }
-.bluetooth-status { display: flex; align-items: center; gap: 14px; margin-top: 28px; padding: 18px 0; border-top: 1px solid #edf0f4; border-bottom: 1px solid #edf0f4; }
-.bluetooth-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: #f1f5fa; color: #315d8c; font-size: 22px; }
-.bluetooth-status strong { font-size: 14px; }
-.bluetooth-status p { margin: 4px 0 0; color: #718094; font-size: 12px; line-height: 1.45; }
-.status-indicator { margin-left: auto; flex: 0 0 auto; }
-.status-indicator.checking { background: #d7a43c; }
-.status-indicator.unavailable { background: #b94a48; }
-.safety-note { margin: 22px 0 0; color: #778393; font-size: 12px; line-height: 1.5; }
+.home-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f3f5f8;
+  color: #17212f;
+}
+.status-card {
+  width: min(100%, 480px);
+  padding: clamp(28px, 8vw, 48px);
+  border: 1px solid #e4e8ee;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 20px 60px #25354a12;
+}
+.brand-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 16px;
+  background: #153b65;
+  color: white;
+  font-size: 26px;
+  font-weight: 700;
+}
+.eyebrow {
+  margin: 30px 0 8px;
+  color: #57718e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(34px, 8vw, 44px);
+  letter-spacing: -0.04em;
+}
+.description {
+  margin: 10px 0 28px;
+  color: #647184;
+  line-height: 1.5;
+}
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  background: #edf5ff;
+  color: #25578d;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mode-dot,
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4a9b70;
+}
+.bluetooth-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  padding: 18px 0;
+  border-top: 1px solid #edf0f4;
+  border-bottom: 1px solid #edf0f4;
+}
+.bluetooth-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f1f5fa;
+  color: #315d8c;
+  font-size: 22px;
+}
+.bluetooth-status strong {
+  font-size: 14px;
+}
+.bluetooth-status p {
+  margin: 4px 0 0;
+  color: #718094;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.status-indicator {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.status-indicator.checking {
+  background: #d7a43c;
+}
+.status-indicator.unavailable {
+  background: #b94a48;
+}
+.safety-note {
+  margin: 22px 0 0;
+  color: #778393;
+  font-size: 12px;
+  line-height: 1.5;
+}
 </style>

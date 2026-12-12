@@ -6,7 +6,10 @@ node_modules/
 dist/
 src-capacitor/www/
 coverage/
-android/.gradle/
-android/local.properties
-ios/Pods/
-ios/App/DerivedData/
+**/.gradle/
+**/local.properties
+**/build/
+**/Pods/
+**/DerivedData/
+src-capacitor/ios/App/App/public/
+src-capacitor/android/app/src/main/assets/public/

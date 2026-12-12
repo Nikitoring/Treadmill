@@ -18,6 +18,8 @@ src/
 src-capacitor/         # Quasar native wrapper
 ```
 
+Bootstrap реализует web entry и mock transport: composition root предоставляет `BleTransport`, экран получает его через Vue DI. Capacitor Android/iOS проекты и их собственные lockfile расположены в `src-capacitor/`; BLE plugin установлен только в нативную Capacitor часть. Vue-код не импортирует Capacitor BLE plugin. `org.example.treadmill` — временный application ID.
+
 UI → feature/use case → driver → BLE transport → device. Notifications → parser → normalized events → store → UI. Composition root injects dependencies. Shared protocol modules не импортируют entities; контракты драйвера размещаются рядом с протоколами, entity адаптирует их к доменной модели.
 
 ## Предлагаемые контракты (не реализованы)

@@ -1,6 +1,6 @@
-import { configure } from 'quasar/wrappers'
+import { defineConfig } from '@quasar/app-vite'
 
-export default configure(() => ({
+export default defineConfig(() => ({
   boot: ['pinia'],
   css: ['app.scss'],
   extras: [],

@@ -8,9 +8,21 @@ export default [
   eslint.configs.recommended,
   ...vue.configs['flat/recommended'],
   {
+    files: ['**/*.ts'],
+    languageOptions: { parser: tsParser, parserOptions: { sourceType: 'module' } }
+  },
+  {
     files: ['**/*.ts', '**/*.vue'],
-    languageOptions: { parser: tsParser, parserOptions: { parser: tsParser, sourceType: 'module' } },
+    languageOptions: {
+      parserOptions: { parser: tsParser, sourceType: 'module' },
+      globals: { URL: 'readonly' }
+    },
     plugins: { '@typescript-eslint': tsPlugin },
-    rules: { ...tsPlugin.configs.recommended.rules, 'vue/multi-word-component-names': 'off' }
+    rules: {
+      ...tsPlugin.configs.recommended.rules,
+      'vue/multi-word-component-names': 'off',
+      'vue/max-attributes-per-line': 'off',
+      'vue/singleline-html-element-content-newline': 'off'
+    }
   }
 ]
