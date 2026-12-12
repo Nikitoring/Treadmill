@@ -1,0 +1,12 @@
+.DS_Store
+.env*
+!.env.example
+node_modules/
+.quasar/
+dist/
+src-capacitor/www/
+coverage/
+android/.gradle/
+android/local.properties
+ios/Pods/
+ios/App/DerivedData/
