@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { inject, onMounted, ref } from 'vue'
-import { BLE_TRANSPORT_KEY } from '../shared/ble/ble-transport-key'
+import { SESSION_KEY } from '../features/ble-explorer/session-key'
 
-const transport = inject(BLE_TRANSPORT_KEY)
+const session = inject(SESSION_KEY)
 const bluetoothStatus = ref<'checking' | 'available' | 'unavailable'>('checking')
 
 onMounted(async () => {
-  if (!transport) {
-    throw new Error('BLE transport was not provided')
-  }
-
-  bluetoothStatus.value = await transport.getStatus()
+  if (!session) throw new Error('BLE session was not provided')
+  try { await session.checkBluetooth(); bluetoothStatus.value = session.bluetoothAvailable ? 'available' : 'unavailable' }
+  catch { bluetoothStatus.value = 'unavailable' }
 })
 </script>
 
@@ -24,7 +22,7 @@ onMounted(async () => {
 
       <div class="mode-pill">
         <span class="mode-dot" />
-        Демонстрационный режим
+        {{ session?.mode === 'mock' ? 'Mock режим' : session?.mode === 'web' ? 'Web Bluetooth' : 'Нативный BLE' }}
       </div>
 
       <div class="bluetooth-status" role="status" aria-live="polite">
@@ -33,7 +31,7 @@ onMounted(async () => {
           <strong>Bluetooth</strong>
           <p v-if="bluetoothStatus === 'checking'">Проверка…</p>
           <p v-else-if="bluetoothStatus === 'available'">
-            Mock подключён · физическое устройство не используется
+            {{ session?.mode === 'mock' ? 'Mock транспорт · физические устройства не используются' : session?.mode === 'web' ? 'Web Bluetooth готов; доступ разрешается при выборе устройства' : 'Bluetooth готов к подключению' }}
           </p>
           <p v-else>Недоступен</p>
         </div>
@@ -43,6 +41,8 @@ onMounted(async () => {
       <p class="safety-note">
         Команды управления отключены. Приложение не взаимодействует с двигателем.
       </p>
+      <p v-if="session?.notice" class="safety-note">{{ session.notice }}</p>
+      <RouterLink class="open-explorer" to="/devices">Открыть BLE Explorer →</RouterLink>
     </section>
   </main>
 </template>
@@ -154,4 +154,5 @@ h1 {
   font-size: 12px;
   line-height: 1.5;
 }
+.open-explorer{display:inline-block;margin-top:18px;color:#245889;font-weight:650;text-decoration:none}
 </style>

@@ -18,18 +18,22 @@ src/
 src-capacitor/         # Quasar native wrapper
 ```
 
-Bootstrap реализует web entry и mock transport: composition root предоставляет `BleTransport`, экран получает его через Vue DI. Capacitor Android/iOS проекты и их собственные lockfile расположены в `src-capacitor/`; BLE plugin установлен только в нативную Capacitor часть. Vue-код не импортирует Capacitor BLE plugin. `org.example.treadmill` — временный application ID.
+Composition root предоставляет `BleSession` через Vue DI. Контракт, Web Bluetooth транспорт и mock расположены в `src/shared/ble`; адаптер Capacitor находится в `src-capacitor/ble-capacitor-transport.ts`, где доступен локально установленный plugin. Vue страницы не обращаются к BLE API напрямую. В браузере Web Bluetooth chooser выбирает устройство по явному действию пользователя; при отсутствии API используется mock. Для разработки mock включается через `?ble=mock`. `org.example.treadmill` — временный application ID.
 
-UI → feature/use case → driver → BLE transport → device. Notifications → parser → normalized events → store → UI. Composition root injects dependencies. Shared protocol modules не импортируют entities; контракты драйвера размещаются рядом с протоколами, entity адаптирует их к доменной модели.
+UI → BLE session/use case → BLE transport → device. Notifications/read results → bounded raw diagnostic log → UI/export. Парсеры FTMS/FitShow в Explorer не вызываются; байты остаются исходными. Composition root injects dependencies. Shared protocol modules не импортируют entities; контракты драйвера размещаются рядом с протоколами, entity адаптирует их к доменной модели.
 
-## Предлагаемые контракты (не реализованы)
+## Контракты
 ```ts
+interface BleDevice { id: string; name: string; rssi?: number; services: string[] }
+interface BleService { uuid: string; characteristics: BleCharacteristic[] }
 interface BleTransport {
-  connect(deviceId: string): Promise<void>;
-  disconnect(): Promise<void>;
-  read(service: string, characteristic: string): Promise<Uint8Array>;
-  write(service: string, characteristic: string, data: Uint8Array): Promise<void>;
-  subscribe(service: string, characteristic: string,
+  startScan(onDevice: (device: BleDevice) => void): Promise<void>;
+  stopScan(): Promise<void>;
+  connect(deviceId: string, onDisconnect: () => void): Promise<void>;
+  disconnect(deviceId: string): Promise<void>;
+  getServices(deviceId: string): Promise<BleService[]>;
+  read(deviceId: string, service: string, characteristic: string): Promise<Uint8Array>;
+  subscribe(deviceId: string, service: string, characteristic: string,
     listener: (data: Uint8Array) => void): Promise<() => Promise<void>>;
 }
 interface TreadmillCapabilities {
@@ -45,6 +49,7 @@ interface Telemetry {
   elapsedSec?: number;
 }
 ```
+Контракт намеренно не содержит write или writeDescriptor. Web Bluetooth доступен только на secure context, требует пользовательского chooser и разрешений для каждого GATT service; Chromium/Linux требует experimental web platform features и зависит от BlueZ/D-Bus.
 Драйверы реализуют обнаружение возможностей, декодирование событий и (после safety gate) операции управления. Неизвестные данные — undefined, не ноль. Скорость км/ч, дистанция метры, время секунды. Конвертация единиц только на границе протокола. Рекламируемые возможности отличаются от фактически проверенных.
 
 ## Состояния

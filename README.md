@@ -14,7 +14,7 @@
 Quasar 2 + Vite / Vue 3 Composition API / TypeScript strict / Pinia / Vue Router / Capacitor 8 / @capacitor-community/bluetooth-le 8 / Vitest / ESLint / Prettier. Версии фиксируются в `package-lock.json` и `src-capacitor/package-lock.json`. Node.js 26 (через nvm) указан в `.nvmrc`.
 
 ## Статус
-Реализация Bootstrap создана, но этап пока не закрыт: приложение запускается в браузере с явно обозначенным mock BLE, настроены lint, strict typecheck, Vitest и GitHub Actions, web build проверен. Android и iOS проекты Capacitor созданы; Android release build здесь остановился из-за отсутствующих Java/JDK и Android SDK tools. iOS требует macOS/Xcode или облачной сборки; вариант Codemagic описан ниже.
+BLE Explorer и WebBleTransport реализованы. Software-проверки lint/typecheck/test/web build проходят; Chromium 159 на localhost видит Web Bluetooth API при включённом experimental flag, BlueZ 5.85 доступен. Реальный browser chooser/GATT сеанс и проверка на iPhone ещё не выполнены. Этап 1 также остаётся открыт: Android release build ранее остановился из-за отсутствующих Java/JDK и Android SDK tools. iOS native build требует macOS/Xcode или облачной сборки.
 
 ## Документы
 - [AGENTS.md](AGENTS.md) — правила работы агентов.
@@ -32,7 +32,25 @@ npm ci
 npm run dev
 ```
 
-Стартовый экран работает без физического BLE устройства. Корневой компонент внедряет mock-транспорт в приложение; он всегда возвращает демонстрационное состояние и не вызывает BLE plugin. Команды управления двигателем не реализованы.
+В Capacitor приложение использует `@capacitor-community/bluetooth-le` версии 8.4.0, закреплённой в `src-capacitor/package.json` и lockfile; API сверялось с [документацией проекта](https://github.com/capacitor-community/bluetooth-le). В Chromium применяется Web Bluetooth API. В браузерах без Web Bluetooth приложение переключается на mock с сообщением о причине; при ошибке соединения в браузере mock включается кнопкой. Для разработки mock можно включить через `?ble=mock`. Запись характеристик и команды управления двигателем не реализованы.
+
+## BLE Explorer в браузере
+
+Web Bluetooth требует безопасный origin: HTTPS либо `localhost`. При сканировании браузер открывает `navigator.bluetooth.requestDevice()`; пользователь сам выбирает устройство и подтверждает разрешение. В отличие от нативного транспорта, браузерный API не предоставляет пассивный поток всех рекламных устройств и не сообщает RSSI через этот chooser.
+
+На Linux Web Bluetooth в Chromium экспериментален: включите `chrome://flags/#enable-experimental-web-platform-features`. Требуются ядро Linux 3.19+ и BlueZ 5.41+; если BlueZ ниже 5.43, [статус реализации Web Bluetooth](https://github.com/whatwg/bluetooth/blob/main/implementation-status.md) указывает запуск bluetoothd с экспериментальными интерфейсами (`bluetoothd -E`). Проверьте, что служба BlueZ активна и браузер имеет доступ к D-Bus BlueZ. Поддержка зависит от сборки Chromium и окружения; Firefox не предоставляет этот API.
+
+Web Bluetooth ограничивает GATT доступ сервисами, разрешёнными при выборе устройства. Сейчас запрашиваются Device Information (0x180A), FTMS (0x1826) и профильный сервис FITSHOW (0xFFF0). Остальные пользовательские сервисы браузер может не открыть, если они не были явно добавлены в `optionalServices`.
+
+Локальная проверка Linux/BlueZ:
+
+```sh
+uname -r
+bluetoothctl --version
+systemctl is-active bluetooth
+```
+
+Откройте приложение в Chromium на `localhost`, нажмите «Сканировать», выберите BLE устройство и разрешите подключение. Реальная аппаратная проверка не заменяется mock или обычным web build.
 
 Основные проверки:
 

@@ -12,7 +12,7 @@
     "build": "quasar build",
     "build:android": "npm --prefix src-capacitor ci && quasar build -m capacitor -T android",
     "build:ios": "npm --prefix src-capacitor ci && quasar build -m capacitor -T ios",
-    "lint": "eslint \"src/**/*.{ts,vue}\" \"*.{ts,js}\"",
+    "lint": "eslint \"src/**/*.{ts,vue}\" \"src-capacitor/*.ts\" \"*.{ts,js}\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "quasar prepare && vue-tsc --noEmit -p tsconfig.json",

@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { provide } from 'vue'
-import { MockBleTransport } from './shared/ble/mock-ble-transport'
-import { BLE_TRANSPORT_KEY } from './shared/ble/ble-transport-key'
+import { provide, reactive } from 'vue'
+import { BleSession } from './features/ble-explorer/ble-session'
+import { SESSION_KEY } from './features/ble-explorer/session-key'
+import { createTransport } from './app/create-ble-transport'
 
-provide(BLE_TRANSPORT_KEY, new MockBleTransport())
+const { transport, notice } = createTransport()
+const session = reactive(new BleSession(transport, notice))
+provide(SESSION_KEY, session)
 </script>
 
 <template>
